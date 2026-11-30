@@ -65,6 +65,21 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 .leaflet-popup-content{font:12px/1.4 'DM Sans',sans-serif}table.pop td{padding:1px 8px 1px 0;vertical-align:top}
 #login{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:3000}
 #login .card{background:#fff;padding:22px;border-radius:20px;width:320px;display:flex;flex-direction:column;gap:10px}
+#login .card{width:min(420px,92vw);padding:28px;border-radius:24px;gap:0;box-shadow:0 20px 60px #0004}
+#login .ttl{font-size:18px;font-weight:700;margin:0 0 18px}
+#login .tabs{display:flex;gap:4px;background:#f1f2f6;border-radius:999px;padding:4px;margin-bottom:22px}
+#login .tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 0;font:inherit;font-weight:600;font-size:13px;color:var(--mut);cursor:pointer}
+#login .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+#login .fld{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+#login .fld label{font-size:13px;font-weight:600;color:#44444f}
+#login .fld input{border:0;background:#f1f2f6;border-radius:14px;padding:14px 16px;font-size:14px;outline:0}
+#login .fld input:focus{box-shadow:0 0 0 2px var(--b)}
+#login .links{margin:2px 0 18px;font-size:13px}
+#login .err{margin:0 0 10px;min-height:18px;font-size:13px}
+#login .acts{display:flex;gap:12px;margin-top:6px}
+#login .acts .btn{flex:1;height:48px;border-radius:999px;font-size:14px;border:0;margin-left:0}
+#login #uCancel,#login #uOut{background:#f1f2f6;color:var(--ink)}
+#login #uOk{background:var(--b);color:#fff}
 #cred{display:flex;flex-direction:column;gap:8px}
 @media(max-width:700px){
  header{padding:0 12px;gap:10px}nav,.sep{display:none}.brand{font-size:14px}
@@ -95,7 +110,7 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 
   <details open><summary>Layer peta <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="box" id="layerList"></div></details>
 
-  <details><summary>Tambah layer <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="box">
+  <details><details data-perm="upload"><summary>Tambah layer<summary>Tambah layer <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="box">
     <div class="small">Upload shapefile dalam format <b>.zip</b> (berisi .shp, .shx, .dbf, dan .prj) dengan sistem koordinat WGS 84 EPSG:4326 atau UTM WGS 84 zona 46 s/d 54. File GeoJSON juga bisa. Maks 25 MB.</div>
     <input type="file" id="alFile" accept=".zip,.geojson,.json,.geojsonl">
     <label class="fl">Zona UTM <small>(dipakai bila .prj tidak ada dan koordinat dalam meter)</small><select id="utmZ"></select></label>
@@ -151,10 +166,16 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 </main>
 
 <div id="login"><div class="card">
-  <b style="font-size:16px" id="uTitle">Login</b>
-  <div id="cred"><input type="email" id="uEmail" placeholder="Email" autocomplete="email"><input type="text" id="uName" placeholder="Username (3-30 karakter)" autocomplete="username" style="display:none"><input type="password" id="uPass" placeholder="Password (min. 8 karakter)" autocomplete="current-password"><div class="small"><a href="#" id="uMode" style="color:var(--b);font-weight:700">Belum punya akun? Daftar</a><br><a href="#" id="uGuest" style="color:var(--b);font-weight:700">Lanjutkan sebagai guest</a></div></div>
+  <h3 class="ttl" id="uTitle">Login</h3>
+  <div class="tabs"><button type="button" id="tabMasuk" class="on">Masuk</button><button type="button" id="tabDaftar">Daftar</button></div>
+  <div id="cred">
+    <div class="fld"><label for="uEmail">Email</label><input type="email" id="uEmail" placeholder="nama@email.com" autocomplete="email"></div>
+    <div class="fld" id="fName" style="display:none"><label for="uName">Username</label><input type="text" id="uName" placeholder="3-30 karakter" autocomplete="username"></div>
+    <div class="fld"><label for="uPass">Password</label><input type="password" id="uPass" placeholder="Minimal 8 karakter" autocomplete="current-password"></div>
+    <div class="links"><a href="#" id="uMode" style="display:none"></a><a href="#" id="uGuest" style="color:var(--b);font-weight:600">Lanjutkan sebagai guest</a></div>
+  </div>
   <div class="err" id="uErr"></div>
-  <div style="display:flex;gap:6px"><button class="btn p" id="uOk">Masuk</button><button class="btn" id="uCancel">Batal</button><button class="btn" id="uOut" style="margin-left:auto">Keluar</button></div>
+  <div class="acts"><button class="btn" id="uCancel">Batal</button><button class="btn" id="uOut">Keluar</button><button class="btn p" id="uOk">Masuk</button></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -165,27 +186,27 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
 <script>
-/* ===== KONFIGURASI ===== */
-// Lokasi file data. Default: folder "data/" di repo yang sama (GitHub Pages).
-// Alternatif: "https://raw.githubusercontent.com/USERNAME/REPO/main/data/"
-const DATA_BASE="";
-// Isi dari Supabase: Project Settings > API (anon key memang boleh publik; yang melindungi data adalah RLS)
+const DATA_BASE="https://github.com/tugasril20/geoportal.giriwarno";
+
 const SUPABASE_URL="https://dnqxkldyqyredpwxiopr.supabase.co";
 const SUPABASE_KEY="sb_publishable_l4Z6Xm42kSvZKdEmuUL1xQ_qOr_pXdb";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const CENTER=[-7.46,110.13];
-// field = nama kolom kategori (kosongkan agar dicari otomatis dari daftar hint)
+
 const LAYERS={
   batas:{title:"Batas Administrasi",file:"BATAS ADMINISTRASI_WP.geojsonl",op:1},
   persil:{title:"Persil Tanah",file:"PERSIL.geojsonl",op:.6,field:"",fl:"Jenis Hak",hint:["jenis_hak","tipehak","tipe_hak","jenishak","hak","status_hak"]},
-  lahan:{title:"Penggunaan Lahan",file:"PL.geojsonl",op:.6,field:"",fl:"Penggunaan Lahan",hint:["penggunaan","penggunaan_lahan","guna_lahan","jenis","pl","kelas","tipe","remark","namobj"]}
+  lahan:{title:"Penggunaan Lahan",file:"PL.geojsonl",op:.6,field:"",fl:"Penggunaan Lahan",hint:["penggunaan","penggunaan_lahan","guna_lahan","jenis","pl","kelas","tipe","remark","namobj"]},
+  znt:{title:"Zona Nilai Tanah",file:"ZNT.geojsonl",op:.6,field:"",fl:"Zona Nilai Tanah (Rp/m²)",hint:["znt","zona_nilai","nilai_tanah"],
+    order:["100.000-200.000","200.000-500.000","500.000-1.000.000","1.000.000-2.000.000"],
+    colors:{"100.000-200.000":"#fee8c8","200.000-500.000":"#fdbb84","500.000-1.000.000":"#e34a33","1.000.000-2.000.000":"#7f0000"}}
 };
 const KEYS=Object.keys(LAYERS);
 const PAL=["#11508D","#e5566b","#2fb386","#f2a93b","#8e63e6","#26a6c9","#d96bb0","#8aa03a","#e57b3c","#5a6b8c","#b5483f","#3f9aa0"];
 const PERM={guest:{},user:{draw:1,download:1,upload:1},superuser:{draw:1,download:1,upload:1,admin:1}};
 const $=id=>document.getElementById(id);
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let DATA={batas:[],persil:[],lahan:[]},PENDING=[],role="guest",username="";
+let DATA={batas:[],persil:[],lahan:[],znt:[]},PENDING=[],role="guest",username="";
 const can=p=>!!PERM[role][p];
 
 /* ===== PARSER GEOJSON / GEOJSONL ===== */
@@ -219,7 +240,7 @@ map.on("mousemove",e=>$("coord").textContent=`Lat, Long: ${e.latlng.lat.toFixed(
 const drawn=new L.FeatureGroup().addTo(map),LG={},PG=L.layerGroup().addTo(map);
 
 /* ===== UI LAYER ===== */
-$("layerList").innerHTML=KEYS.map(k=>`<div class="row"><label class="chk"><input type="checkbox" id="show-${k}" checked>${LAYERS[k].title}</label><small id="st-${k}">Memuat…</small><input type="range" class="op" data-k="${k}" min=".1" max="1" step=".1" value="${LAYERS[k].op}"></div>`).join("");
+$("layerList").innerHTML=KEYS.map(k=>`<div class="row"><label class="chk"><input type="checkbox" id="show-${k}"${k==="znt"?"":" checked"}>${LAYERS[k].title}</label><small id="st-${k}">Memuat…</small><input type="range" class="op" data-k="${k}" min=".1" max="1" step=".1" value="${LAYERS[k].op}"></div>`).join("");
 $("csvBtns").innerHTML=KEYS.map(k=>`<button class="btn" data-csv="${k}">CSV ${LAYERS[k].title}</button>`).join("");
 $("upLayer").innerHTML=KEYS.map(k=>`<option value="${k}">${LAYERS[k].title}</option>`).join("");
 KEYS.forEach(k=>$("show-"+k).onchange=e=>{if(!LG[k])return;if(e.target.checked){LG[k].addTo(map);order()}else map.removeLayer(LG[k])});
@@ -242,8 +263,10 @@ function detect(k){
   c.f=c.field||keys.find(x=>c.hint.includes(x.toLowerCase()))||null;
   if(!c.f)return;
   c.vals=[...new Set(DATA[k].map(f=>f.properties[c.f]).filter(v=>v!==null&&v!==undefined&&v!==""))].map(String).sort();
+  if(c.order)c.vals=[...c.order.filter(v=>c.vals.includes(v)),...c.vals.filter(v=>!c.order.includes(v))];
   if(c.vals.length>24||!c.vals.length){c.f=null;return}
   c.map=Object.fromEntries(c.vals.map((v,i)=>[v,PAL[i%PAL.length]]));
+  if(c.colors)Object.assign(c.map,c.colors);
 }
 function buildFilters(){
   const ks=KEYS.filter(k=>LAYERS[k].f);
@@ -259,7 +282,8 @@ const fcol=(k,f)=>{const c=LAYERS[k];return(c.map&&c.map[String(f.properties[c.f
 const sty={
   batas:()=>({color:"#1b1b22",weight:2.2,dashArray:"7 5",fill:false,opacity:LAYERS.batas.op}),
   persil:f=>({color:"#2a2a33",weight:1,fillColor:fcol("persil",f),fillOpacity:LAYERS.persil.op}),
-  lahan:f=>({color:"#555",weight:.8,fillColor:fcol("lahan",f),fillOpacity:LAYERS.lahan.op*.8})
+  lahan:f=>({color:"#555",weight:.8,fillColor:fcol("lahan",f),fillOpacity:LAYERS.lahan.op*.8}),
+  znt:f=>({color:"#555",weight:.8,fillColor:fcol("znt",f),fillOpacity:LAYERS.znt.op})
 };
 function popupHtml(f,k,ll){
   const rows=Object.entries(f.properties||{}).filter(([,v])=>v!==null&&v!=="").map(([a,v])=>`<tr><td><b>${E(a)}</b></td><td>${E(v)}</td></tr>`).join("");
@@ -268,7 +292,7 @@ function popupHtml(f,k,ll){
     ex=`<tr><td><b>Luas (hitung)</b></td><td>${Math.round(turf.area(f)).toLocaleString("id-ID")} m²</td></tr><tr><td><b>Pusat</b></td><td>${c[1].toFixed(6)}, ${c[0].toFixed(6)}</td></tr>`+ex}
   return `<b>${E(titleOf(k))}</b><table class="pop">${rows}${ex}</table>`;
 }
-const order=()=>["lahan","persil"].forEach(k=>LG[k]&&map.hasLayer(LG[k])&&LG[k].bringToFront());
+const order=()=>["lahan","znt","persil"].forEach(k=>LG[k]&&map.hasLayer(LG[k])&&LG[k].bringToFront());
 function rebuild(){
   KEYS.forEach(k=>{
     if(LG[k])map.removeLayer(LG[k]);
@@ -373,6 +397,8 @@ function addUserLayer(name,fc){
   const b=o.g.getBounds();if(b.isValid())map.fitBounds(b.pad(.05));
 }
 $("alBtn").onclick=async()=>{
+  if(!can("upload"))return;
+  const file=$("alFile").files[0],msg=$("alMsg");
   const file=$("alFile").files[0],msg=$("alMsg");
   if(!file)return msg.textContent="Pilih file terlebih dahulu.";
   if(!/\.(zip|geojson|json|geojsonl)$/i.test(file.name))return msg.textContent="Hanya .zip (shapefile), .geojson, .json, atau .geojsonl.";
@@ -466,7 +492,8 @@ function applyRole(){
   renderPending();
 }
 let regMode=false;
-function setMode(r){regMode=r;$("uName").style.display=r?"":"none";$("uTitle").textContent=r?"Daftar akun":"Login";$("uOk").textContent=r?"Daftar":"Masuk";$("uMode").textContent=r?"Sudah punya akun? Masuk":"Belum punya akun? Daftar";$("uErr").textContent=""}
+function setMode(r){regMode=r;$("fName").style.display=r?"":"none";$("uTitle").textContent=r?"Daftar akun":"Login";$("uOk").textContent=r?"Daftar":"Masuk";$("tabMasuk").classList.toggle("on",!r);$("tabDaftar").classList.toggle("on",r);$("uErr").textContent=""}
+$("tabMasuk").onclick=()=>setMode(false);$("tabDaftar").onclick=()=>setMode(true);
 $("uMode").onclick=e=>{e.preventDefault();setMode(!regMode)};
 $("btnLogin").onclick=()=>{$("login").style.display="flex";setMode(false);$("uOut").style.display=role==="guest"?"none":"";$("uEmail").focus()};
 $("uCancel").onclick=()=>$("login").style.display="none";
@@ -510,6 +537,7 @@ applyRole();
   if(!KEYS.some(k=>DATA[k].length))$("info").textContent="Data belum termuat. Cek folder data/ dan nama file.";
 })();
 if(location.hash==="#masuk")$("btnLogin").click();
+if(location.hash==="#daftar"){$("btnLogin").click();setMode(true)}
 </script>
 </body>
 </html>
