@@ -110,7 +110,7 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 
   <details open><summary>Layer peta <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="box" id="layerList"></div></details>
 
-  <details><details data-perm="upload"><summary>Tambah layer<summary>Tambah layer <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="box">
+  <details data-perm="upload"><summary>Tambah layer <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="box">
     <div class="small">Upload shapefile dalam format <b>.zip</b> (berisi .shp, .shx, .dbf, dan .prj) dengan sistem koordinat WGS 84 EPSG:4326 atau UTM WGS 84 zona 46 s/d 54. File GeoJSON juga bisa. Maks 25 MB.</div>
     <input type="file" id="alFile" accept=".zip,.geojson,.json,.geojsonl">
     <label class="fl">Zona UTM <small>(dipakai bila .prj tidak ada dan koordinat dalam meter)</small><select id="utmZ"></select></label>
@@ -186,13 +186,16 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
 <script>
+/* ===== KONFIGURASI ===== */
+// Lokasi file data. Default: folder "data/" di repo yang sama (GitHub Pages).
+// Alternatif: "https://raw.githubusercontent.com/USERNAME/REPO/main/data/"
 const DATA_BASE="https://github.com/tugasril20/geoportal.giriwarno";
-
+// Isi dari Supabase: Project Settings > API (anon key memang boleh publik; yang melindungi data adalah RLS)
 const SUPABASE_URL="https://dnqxkldyqyredpwxiopr.supabase.co";
 const SUPABASE_KEY="sb_publishable_l4Z6Xm42kSvZKdEmuUL1xQ_qOr_pXdb";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const CENTER=[-7.46,110.13];
-
+// field = nama kolom kategori (kosongkan agar dicari otomatis dari daftar hint)
 const LAYERS={
   batas:{title:"Batas Administrasi",file:"BATAS ADMINISTRASI_WP.geojsonl",op:1},
   persil:{title:"Persil Tanah",file:"PERSIL.geojsonl",op:.6,field:"",fl:"Jenis Hak",hint:["jenis_hak","tipehak","tipe_hak","jenishak","hak","status_hak"]},
@@ -398,7 +401,6 @@ function addUserLayer(name,fc){
 }
 $("alBtn").onclick=async()=>{
   if(!can("upload"))return;
-  const file=$("alFile").files[0],msg=$("alMsg");
   const file=$("alFile").files[0],msg=$("alMsg");
   if(!file)return msg.textContent="Pilih file terlebih dahulu.";
   if(!/\.(zip|geojson|json|geojsonl)$/i.test(file.name))return msg.textContent="Hanya .zip (shapefile), .geojson, .json, atau .geojsonl.";
