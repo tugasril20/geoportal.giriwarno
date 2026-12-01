@@ -60,11 +60,22 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 .sr{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:10px;padding:7px 10px}
 .sr:hover{background:#79932240}.sr b{display:block;font-weight:700}.sr small{color:var(--mut);font-size:12px}
 #sRes{max-height:240px;overflow:auto}
+/* ===== DROPDOWN FILTER (kotak warna kecil) ===== */
+.dd{position:relative}
+.dd-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;font:inherit;font-weight:700;color:var(--ink);text-align:left;background:#fff;border:1px solid #36402540;border-radius:10px;cursor:pointer}
+.dd-b svg{flex:none;color:var(--mut);transition:transform .15s}.dd-b.open svg{transform:rotate(180deg)}
+.dd-v,.dd-o{display:flex;align-items:center;gap:9px;min-width:0}
+.dd-l{margin-top:6px;border:1px solid #36402540;border-radius:12px;background:#fff;padding:4px;max-height:240px;overflow:auto;box-shadow:0 8px 20px #0829221a}
+.dd-l[hidden]{display:none}
+.dd-o{width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.dd-o:hover,.dd-o.on{background:var(--card)}
+.dd i{flex:none;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px #0000002e}
+.dd em{font-style:normal;font-weight:600;color:var(--mut)}
 /* ===== POPUP KARTU ===== */
 .gp .leaflet-popup-content-wrapper{padding:0;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px #08292233,0 2px 6px #0001}
-.gp .leaflet-popup-content{margin:0;width:auto!important;font:13px/1.4 'Inter',sans-serif}
+.gp .leaflet-popup-content{margin:0;font:13px/1.4 'Inter',sans-serif}
 .gp a.leaflet-popup-close-button{top:10px;right:10px;font-size:20px;color:var(--mut)}
-.pc{padding:22px 18px 16px;text-align:center;max-height:400px;overflow:auto;background:radial-gradient(ellipse 85% 55% at 50% 0,var(--g),transparent 70%),#fff}
+.pc{padding:22px 18px 16px;text-align:center;max-height:min(460px,62vh);overflow:auto;background:radial-gradient(ellipse 85% 55% at 50% 0,var(--g),transparent 70%),#fff}
 .pc-ic{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;box-shadow:0 4px 16px var(--g),0 1px 3px #0001}
 .pc-ly{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 .pc h4{margin:2px 0;font-size:16px;font-weight:800;color:var(--ink)}
@@ -72,9 +83,9 @@ select,input[type=text],input[type=email],input[type=password],input[type=file]{
 .pc-chip{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;padding:3px 10px;border-radius:999px;background:var(--t);color:var(--c);font-weight:700;font-size:12px}
 .pc-chip i{width:9px;height:9px;border-radius:50%}
 .pc-st{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.pc-st b{color:var(--c);font-size:15px}
-.pc-f{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0;text-align:left}
-.pc-f div{background:var(--t);border-radius:10px;padding:6px 9px;min-width:0}
-.pc-f dt{font-size:10.5px;font-weight:600;color:var(--mut)}.pc-f dd{margin:0;font-weight:700;word-break:break-word}
+.pc-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 0;text-align:left}
+.pc-f div{background:var(--t);border-radius:10px;padding:7px 10px;min-width:0}
+.pc-f dt{font-size:10.5px;font-weight:600;color:var(--mut)}.pc-f dd{margin:0;font-weight:700;overflow-wrap:break-word}
 .pc-all{margin-top:10px;text-align:left;max-height:140px;overflow:auto;font-size:12px}
 .pc-b{display:flex;gap:8px;margin-top:14px}
 .pb{flex:1;height:36px;border:0;border-radius:999px;font-weight:700;font-size:12px;background:var(--t);color:var(--c)}
@@ -231,7 +242,8 @@ const LAYERS={
   znt:{title:"Zona Nilai Tanah",file:"ZNT.geojsonl",op:.6,field:"",fl:"Zona Nilai Tanah (Rp/m²)",hint:["znt","zona_nilai","nilai_tanah"],
     order:["100.000-200.000","200.000-500.000","500.000-1.000.000","1.000.000-2.000.000"],
     colors:{"100.000-200.000":"#fee8c8","200.000-500.000":"#fdbb84","500.000-1.000.000":"#e34a33","1.000.000-2.000.000":"#7f0000"}},
-  topo:{title:"Toponimi",file:"TOPONIMI.geojsonl",op:.8}
+  topo:{title:"Toponimi",file:"TOPONIMI.geojsonl",op:.8,field:"KEG",fl:"Kegiatan",hint:["keg"],
+    extra:["#1d4ed8","#facc15","#7c2d12","#a3e635","#9f1239","#38bdf8","#9ca3af","#c4b5fd"]} // extra = warna tambahan setelah 12 warna PAL, supaya 19 jenis kegiatan tidak ada yang sama
 };
 const KEYS=Object.keys(LAYERS);
 const PAL=["#082922","#e5566b","#2fb386","#f2a93b","#8e63e6","#26a6c9","#d96bb0","#8aa03a","#e57b3c","#5a6b8c","#b5483f","#3f9aa0"];
@@ -306,7 +318,7 @@ const ICON={
   coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.5-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.8 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3-1.6"/>',
   pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'
 };
-const POPT={minWidth:270,maxWidth:300,className:"gp"}; // ukuran popup (px)
+const POPT={minWidth:Math.min(360,innerWidth-70),maxWidth:Math.min(400,innerWidth-50),className:"gp"}; // lebar popup (px): minWidth = lebar normal, maxWidth = batas maksimal
 const fmtA=a=>a>=10000?(a/10000).toFixed(2)+" ha":Math.round(a).toLocaleString("id-ID")+" m²";
 function popupHtml(f,k,ll){
   const p=f.properties||{},T=POP[k]||{},c=T.color||(UL[k]&&UL[k].col)||"#082922",has=x=>x!==null&&x!==undefined&&x!=="";
@@ -362,17 +374,23 @@ function detect(k){
   c.vals=[...new Set(DATA[k].map(f=>f.properties[c.f]).filter(v=>v!==null&&v!==undefined&&v!==""))].map(String).sort();
   if(c.order)c.vals=[...c.order.filter(v=>c.vals.includes(v)),...c.vals.filter(v=>!c.order.includes(v))];
   if(c.vals.length>24||!c.vals.length){c.f=null;return}
-  c.map=Object.fromEntries(c.vals.map((v,i)=>[v,PAL[i%PAL.length]]));
+  const P=c.extra?[...PAL,...c.extra]:PAL;c.map=Object.fromEntries(c.vals.map((v,i)=>[v,P[i%P.length]]));
   if(c.colors)Object.assign(c.map,c.colors);
 }
+const ddHtml=(c,v)=>v===""?`<em>Semua</em>`:`<i style="background:${c.map[v]}"></i>${E(val(c.f,v))}`;
+function setDD(w,v,run){const c=LAYERS[w.dataset.fk];c.fv=v;w.querySelector(".dd-v").innerHTML=ddHtml(c,v);
+  w.querySelectorAll(".dd-o").forEach(o=>o.classList.toggle("on",o.dataset.v===v));if(run)rebuild()}
 function buildFilters(){
   const ks=KEYS.filter(k=>LAYERS[k].f);
-  $("filters").innerHTML=ks.map(k=>{const c=LAYERS[k];return `<label class="fl">${c.fl} <small>(kolom ${E(c.f)})</small><select data-fk="${k}"><option value="">Semua</option>${c.vals.map(v=>`<option value="${E(v)}" style="background:${c.map[v]};color:${ink(c.map[v])}">${E(val(c.f,v))}</option>`).join("")}</select></label>`})
-    .join("")+(()=>{const bad=["persil","lahan","znt"].filter(k=>!LAYERS[k].f);
-    return bad.length?`<div class="small">Kolom kategori belum terdeteksi untuk:<br>`+bad.map(k=>`<b>${E(LAYERS[k].title)}</b>: `+(DATA[k].length?E(Object.keys(DATA[k][0].properties||{}).join(", "))+(LAYERS[k].vals===undefined&&Object.keys(DATA[k][0].properties||{}).length?"":""):"data belum termuat")).join("<br>")+`<br>Isi "field" di LAYERS dengan salah satu nama kolom di atas.</div>`:""})();
-  document.querySelectorAll("[data-fk]").forEach(s=>s.onchange=()=>{LAYERS[s.dataset.fk].fv=s.value;rebuild()});
+  $("filters").innerHTML=ks.map(k=>{const c=LAYERS[k],cur=c.fv||"";return `<div class="fl"><span>${c.fl} <small>(kolom ${E(c.f)})</small></span><div class="dd" data-fk="${k}"><button type="button" class="dd-b"><span class="dd-v">${ddHtml(c,cur)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="dd-l" hidden>${["",...c.vals].map(v=>`<button type="button" class="dd-o${cur===v?" on":""}" data-v="${E(v)}">${ddHtml(c,v)}</button>`).join("")}</div></div></div>`})
+    .join("")+(()=>{const bad=["persil","lahan","znt","topo"].filter(k=>!LAYERS[k].f);
+    return bad.length?`<div class="small">Kolom kategori belum terdeteksi untuk:<br>`+bad.map(k=>`<b>${E(LAYERS[k].title)}</b>: `+(DATA[k].length?E(Object.keys(DATA[k][0].properties||{}).join(", ")):"data belum termuat")).join("<br>")+`<br>Isi "field" di LAYERS dengan salah satu nama kolom di atas.</div>`:""})();
+  document.querySelectorAll(".dd").forEach(w=>{const b=w.querySelector(".dd-b"),l=w.querySelector(".dd-l");
+    b.onclick=()=>{l.hidden=!l.hidden;b.classList.toggle("open",!l.hidden)};
+    l.querySelectorAll(".dd-o").forEach(o=>o.onclick=()=>{setDD(w,o.dataset.v,true);l.hidden=true;b.classList.remove("open")})});
 }
-$("fReset").onclick=()=>{document.querySelectorAll("[data-fk]").forEach(s=>s.value="");KEYS.forEach(k=>LAYERS[k].fv="");rebuild()};
+document.addEventListener("click",e=>document.querySelectorAll(".dd-l:not([hidden])").forEach(l=>{if(!l.parentElement.contains(e.target)){l.hidden=true;l.previousElementSibling.classList.remove("open")}}));
+$("fReset").onclick=()=>{document.querySelectorAll(".dd").forEach(w=>setDD(w,"",false));KEYS.forEach(k=>LAYERS[k].fv="");rebuild()};
 
 /* ===== RENDER ===== */
 const filtered=k=>{const c=LAYERS[k];return c.fv?DATA[k].filter(f=>String(f.properties[c.f])===c.fv):DATA[k]};
@@ -383,7 +401,7 @@ const sty={
   persil:f=>({color:"#2a2a33",weight:1,fillColor:fcol("persil",f),fillOpacity:LAYERS.persil.op}),
   lahan:f=>({color:"#555",weight:.8,fillColor:fcol("lahan",f),fillOpacity:LAYERS.lahan.op*.8}),
   znt:f=>({color:"#555",weight:.8,fillColor:fcol("znt",f),fillOpacity:LAYERS.znt.op}),
-  topo:()=>({radius:6,color:"#082922",weight:1,fillColor:"#799322",fillOpacity:LAYERS.topo.op,opacity:LAYERS.topo.op})
+  topo:f=>({radius:6,color:"#ffffff",weight:1.5,fillColor:LAYERS.topo.map?fcol("topo",f):"#799322",fillOpacity:LAYERS.topo.op,opacity:LAYERS.topo.op})
 };
 const order=()=>["lahan","znt","persil","topo"].forEach(k=>LG[k]&&map.hasLayer(LG[k])&&LG[k].bringToFront());
 function rebuild(){
